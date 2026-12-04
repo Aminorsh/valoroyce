@@ -3,6 +3,8 @@
 The strip is an ordinary transparent, always-on-top, click-through window. It
 does not hook, inject into or read the game, which also means the game must
 run in "Windowed Fullscreen" (exclusive fullscreen hides every other window).
+On Windows it is put back on top a few times a second (see `ontop`), because a
+game window that is itself always on top goes above it whenever it is focused.
 """
 
 from __future__ import annotations
@@ -71,8 +73,29 @@ class CaptionWindow(QWidget):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._expire)
         self._timer.start(250)
+        self._keeper = None
+        if sys.platform == "win32":
+            from .ontop import Keeper, Win32
 
-    # -- window plumbing -----------------------------------------------------
+            self._keeper = Keeper(Win32())
+            self._ontop = QTimer(self)
+            self._ontop.timeout.connect(self._keep_on_top)
+            self._ontop.start(300)
+
+    # -- window plumbing
+
+    def _keep_on_top(self) -> None:
+        """A game whose own window is always on top covers the strip each time
+        it takes the focus; put the strip back above it."""
+        if self._keeper is None or not self.isVisible():
+            return
+        try:
+            self._keeper.tick(int(self.winId()))
+        except Exception as e:  # never let this take the captions down
+            print(f"warning: cannot keep the caption strip on top: {e!r}", file=sys.stderr,
+                  flush=True)
+            self._ontop.stop()
+            self._keeper = None -----------------------------------------------------
 
     def _apply_flags(self) -> None:
         flags = (
