@@ -82,7 +82,7 @@ class CaptionWindow(QWidget):
             self._ontop.timeout.connect(self._keep_on_top)
             self._ontop.start(300)
 
-    # -- window plumbing
+    # -- window plumbing -----------------------------------------------------
 
     def _keep_on_top(self) -> None:
         """A game whose own window is always on top covers the strip each time
@@ -95,7 +95,7 @@ class CaptionWindow(QWidget):
             print(f"warning: cannot keep the caption strip on top: {e!r}", file=sys.stderr,
                   flush=True)
             self._ontop.stop()
-            self._keeper = None -----------------------------------------------------
+            self._keeper = None
 
     def _apply_flags(self) -> None:
         flags = (
